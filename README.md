@@ -152,23 +152,23 @@ O diagrama abaixo ilustra o fluxo de dados de ponta a ponta e a integração ent
                                     │  └───────────┬───────────┘    └───────────▲───────────┘  │
                                     └──────────────┼────────────────────────────┼──────────────┘
                                                    │                            │
-                     ┌─────────────────────────────┼────────────────────────────┼─────────────────────────────┐
-                     │ (Chamadas do Workflow)      ▼ (Publicação de Eventos)    ▲ (Push Subscriptions Webhook)│
-                     ▼                             │                            │                             │
-        ┌────────────┴───────────┐         ┌───────┴───────┐            ┌───────┴───────┐         ┌───────────┴───────────┐
-        │   Google Cloud         │         │Google Cloud   │            │ Google Cloud  │         │     Google Cloud      │
-        │   Workflows (SAGA)     │         │Pub/Sub        │            │ Firestore     │         │     Observability     │
-        │                        │         │               │            │ (Database)    │         │                       │
-        │ ┌────────────────────┐ │         │ ┌───────────┐ │            │ ┌───────────┐ │         │ ┌───────────────────┐ │
-        │ │ buy_skin_workflow  │ │         │ │ scores-   │ │            │ │  scores   │ │         │ │   Cloud Logging   │ │
-        │ └────────────────────┘ │         │ │ topic     │ │            │ └───────────┘ │         │ └───────────────────┘ │
-        │ ┌────────────────────┐ │         │ └───────────┘ │            │ ┌───────────┐ │         │ ┌───────────────────┐ │
-        │ │submit_score_workfl │◄├─────────┼───────────────┼───────────►│achieveme-   │ │           │ │  Cloud Monitoring │ │
-        │ └────────────────────┘ │         │ ┌───────────┐ │            │ │   nts     │ │         │ └───────────────────┘ │
-        │                        │         │ │ telemetry-│ │            │ └───────────┘ │         │ ┌───────────────────┐ │
-        │                        │         │ │ topic     │ │            │               │         │ │   Cloud Trace     │ │
-        │                        │         │ └───────────┘ │            │               │         │ └───────────────────┘ │
-        └────────────────────────┘         └───────────────┘            └───────────────┘         └───────────────────────┘
+                     ┌─────────────────────────────┼────────────────────────────┼──────────────────────────────┐
+                     │ (Chamadas do Workflow)      ▼ (Publicação de Eventos)    ▲ (Push Subscriptions Webhook) │
+                     ▼                             │                            │                              │
+       ┌─────────────┴─────────────┐    ┌──────────┴──────────┐       ┌─────────┴─────────┐        ┌───────────┴───────────┐
+       │       Google Cloud        │    │    Google Cloud     │       │   Google Cloud    │        │     Google Cloud      │
+       │     Workflows (SAGA)      │    │       Pub/Sub       │       │     Firestore     │        │     Observability     │
+       │                           │    │                     │       │    (Database)     │        │                       │
+       │ ┌───────────────────────┐ │    │ ┌─────────────────┐ │       │ ┌───────────────┐ │        │ ┌───────────────────┐ │
+       │ │   buy_skin_workflow   │ │    │ │  scores-topic   │ │       │ │    scores     │ │        │ │   Cloud Logging   │ │
+       │ └───────────────────────┘ │    │ └─────────────────┘ │       │ └───────────────┘ │        │ └───────────────────┘ │
+       │ ┌───────────────────────┐ │    │                     │       │ ┌───────────────┐ │        │ ┌───────────────────┐ │
+       │ │ submit_score_workflow │ │◄───┼─────────────────────┼──────►│ │ achievements  │ │        │ │ Cloud Monitoring  │ │
+       │ └───────────────────────┘ │    │ ┌─────────────────┐ │       │ └───────────────┘ │        │ └───────────────────┘ │
+       │                           │    │ │ telemetry-topic │ │       │                   │        │ ┌───────────────────┐ │
+       │                           │    │ └─────────────────┘ │       │                   │        │ │    Cloud Trace    │ │
+       │                           │    │                     │       │                   │        │ └───────────────────┘ │
+       └───────────────────────────┘    └─────────────────────┘       └───────────────────┘        └───────────────────────┘
 ```
 
 ---
@@ -233,23 +233,24 @@ A Inteligência Artificial é integrada ao **Retro Neon Tetris** em duas frentes
 ### 🚦 Fluxo da Árvore de Decisão do Anti-Cheat
 
 ```text
-┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐       ┌──────────────────┐
-│  SCORE SUBMIT   │ ───►  │ CLOUD PUB/SUB   │ ───►  │ CLOUD WORKFLOWS │ ───►  │ ANTI-CHEAT API   │
-│  (Keystroke     │       │ (scores-topic)  │       │ (Orchestrator)  │       │ (Heuristic Eval) │
-│  Telemetries)   │       └─────────────────┘       └────────┬────────┘       └────────┬─────────┘
-└─────────────────┘                                          │                         │
-                                                             │ ◄───────────────────────┘
-                                                             ▼ Decision
-                                                    /─────────────────\
-                                                   /   HUMAN OR BOT?   \
-                                                   \───────────────────/
-                                                     /               \
-                                            HUMAN   /                 \  BOT (ROBOT)
-                                                   ▼                   ▼
-                                            ┌─────────────┐     ┌──────────────┐
-                                            │ SAVE SCORE  │     │ BAN ACCOUNT  │
-                                            │ (Firestore) │     │ (Firestore)  │
-                                            └─────────────┘     └──────────────┘
+┌─────────────────────────┐      ┌─────────────────────────┐      ┌─────────────────────────┐      ┌─────────────────────────┐
+│      SCORE SUBMIT       │ ───► │      CLOUD PUB/SUB      │ ───► │     CLOUD WORKFLOWS     │ ───► │     ANTI-CHEAT API      │
+│ (Keystroke Telemetries) │      │     (scores-topic)      │      │     (Orchestrator)      │      │    (Heuristic Eval)     │
+└─────────────────────────┘      └─────────────────────────┘      └────────────┬────────────┘      └────────────┬────────────┘
+                                                                               │                                │
+                                                                               │ ◄──────────────────────────────┘
+                                                                               ▼ Decision
+                                                                      /─────────────────\
+                                                                     /   HUMAN OR BOT?   \
+                                                                     \───────────────────/
+                                                                               │
+                                                               ┌───────────────┴───────────────┐
+                                                        HUMAN  │                               │  BOT (ROBOT)
+                                                               ▼                               ▼
+                                                  ┌─────────────────────────┐     ┌─────────────────────────┐
+                                                  │       SAVE SCORE        │     │       BAN ACCOUNT       │
+                                                  │       (Firestore)       │     │       (Firestore)       │
+                                                  └─────────────────────────┘     └─────────────────────────┘
 ```
 
 ---
@@ -300,26 +301,26 @@ Para garantir o desacoplamento de lógicas (Mural de Scores, Inventário de Skin
 
 Abaixo está o catálogo completo das rotas disponíveis e seu respectivo papel operacional:
 
-| Método | Endpoint | Escopo / Microserviço | Descrição Operacional |
-| :---: | :--- | :--- | :--- |
-| **`GET`** | `/api/scores` | Mural de Ranking (CQRS) | Retorna o ranking global dos 10 melhores recordes (Placar de Líderes). Usufrui de **Cache Materializado** em memória. |
-| **`POST`** | `/api/scores` | Mural de Ranking (CQRS) | Envia uma intenção de score. Em produção, publica o payload no Pub/Sub e retorna `202 Accepted` de forma assíncrona. |
-| **`POST`** | `/api/telemetry` | Telemetria e Conquistas | Recebe os pacotes de dados do jogo em background durante a partida e os injeta no barramento de eventos (`telemetry-topic`). |
-| **`GET`** | `/api/achievements/{session_id}` | Conquistas / Badges | Retorna a lista de troféus e conquistas desbloqueadas para a sessão de jogo informada. |
-| **`GET`** | `/api/wallet/{session_id}` | Carteira Virtual | Consulta o saldo atualizado de moedas virtuais do usuário associado à sessão. |
-| **`POST`** | `/api/wallet/debit` | Carteira Virtual | Executa o débito de moedas (Ação do Workflow SAGA). Protegido contra saldo insuficiente. |
-| **`POST`** | `/api/wallet/credit` | Carteira Virtual | Executa o crédito de moedas (Ação de Recompensa / Compensação SAGA). |
-| **`GET`** | `/api/inventory/{session_id}` | Inventário de Temas | Lista todas as skins adquiridas e desbloqueadas pelo jogador daquela sessão. |
-| **`POST`** | `/api/inventory/unlock` | Inventário de Temas | Desbloqueia permanentemente uma skin no inventário do usuário (Ação do Workflow SAGA). |
-| **`POST`** | `/api/inventory/select` | Inventário de Temas | Ativa e seleciona uma skin específica do inventário do usuário para exibição visual no jogo. |
-| **`GET`** | `/api/store/catalog/{session_id}` | Loja de Skins | Consulta o catálogo de skins disponíveis para compra, exibindo preços e estado de aquisição. |
-| **`POST`** | `/api/orchestrate/buy-skin` | Orquestração SAGA | Ponto de entrada do usuário para a compra de skins. Inicializa de forma assíncrona o `buy_skin_workflow`. |
-| **`POST`** | `/api/orchestrate/submit-score` | Orquestração SAGA | Ponto de entrada para submissão de pontuação. Inicializa de forma assíncrona o `submit_score_workflow`. |
-| **`POST`** | `/api/anti-cheat/analyze` | IA / Motor de Segurança | API que analisa a cadência temporal de digitação do jogador e retorna se a partida foi jogada por Humano ou Bot. |
-| **`POST`** | `/api/accounts/ban` | Segurança / Contas | Endpoint de segurança que restringe/bane de forma permanente sessões detectadas como trapaceiras. |
-| **`POST`** | `/api/logs` | Observabilidade Centralizada | Recebe telemetria de erros e exceções ocorridas no Javascript do Navegador e as injeta no Cloud Logging. |
-| **`POST`** | `/api/internal/scores-worker` | Pub/Sub Push Webhook | Endpoint receptor (Webhook) que consome o `scores-topic` via assinatura de push do Pub/Sub para persistência de dados. |
-| **`POST`** | `/api/internal/telemetry-worker` | Pub/Sub Push Webhook | Endpoint receptor (Webhook) que consome o `telemetry-topic` para processar e destravar conquistas assíncronas. |
+|   Método   | Endpoint                          | Escopo / Microserviço        | Descrição Operacional                                                                                                        |
+| :--------: | :-------------------------------- | :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **`GET`**  | `/api/scores`                     | Mural de Ranking (CQRS)      | Retorna o ranking global dos 10 melhores recordes (Placar de Líderes). Usufrui de **Cache Materializado** em memória.        |
+| **`POST`** | `/api/scores`                     | Mural de Ranking (CQRS)      | Envia uma intenção de score. Em produção, publica o payload no Pub/Sub e retorna `202 Accepted` de forma assíncrona.         |
+| **`POST`** | `/api/telemetry`                  | Telemetria e Conquistas      | Recebe os pacotes de dados do jogo em background durante a partida e os injeta no barramento de eventos (`telemetry-topic`). |
+| **`GET`**  | `/api/achievements/{session_id}`  | Conquistas / Badges          | Retorna a lista de troféus e conquistas desbloqueadas para a sessão de jogo informada.                                       |
+| **`GET`**  | `/api/wallet/{session_id}`        | Carteira Virtual             | Consulta o saldo atualizado de moedas virtuais do usuário associado à sessão.                                                |
+| **`POST`** | `/api/wallet/debit`               | Carteira Virtual             | Executa o débito de moedas (Ação do Workflow SAGA). Protegido contra saldo insuficiente.                                     |
+| **`POST`** | `/api/wallet/credit`              | Carteira Virtual             | Executa o crédito de moedas (Ação de Recompensa / Compensação SAGA).                                                         |
+| **`GET`**  | `/api/inventory/{session_id}`     | Inventário de Temas          | Lista todas as skins adquiridas e desbloqueadas pelo jogador daquela sessão.                                                 |
+| **`POST`** | `/api/inventory/unlock`           | Inventário de Temas          | Desbloqueia permanentemente uma skin no inventário do usuário (Ação do Workflow SAGA).                                       |
+| **`POST`** | `/api/inventory/select`           | Inventário de Temas          | Ativa e seleciona uma skin específica do inventário do usuário para exibição visual no jogo.                                 |
+| **`GET`**  | `/api/store/catalog/{session_id}` | Loja de Skins                | Consulta o catálogo de skins disponíveis para compra, exibindo preços e estado de aquisição.                                 |
+| **`POST`** | `/api/orchestrate/buy-skin`       | Orquestração SAGA            | Ponto de entrada do usuário para a compra de skins. Inicializa de forma assíncrona o `buy_skin_workflow`.                    |
+| **`POST`** | `/api/orchestrate/submit-score`   | Orquestração SAGA            | Ponto de entrada para submissão de pontuação. Inicializa de forma assíncrona o `submit_score_workflow`.                      |
+| **`POST`** | `/api/anti-cheat/analyze`         | IA / Motor de Segurança      | API que analisa a cadência temporal de digitação do jogador e retorna se a partida foi jogada por Humano ou Bot.             |
+| **`POST`** | `/api/accounts/ban`               | Segurança / Contas           | Endpoint de segurança que restringe/bane de forma permanente sessões detectadas como trapaceiras.                            |
+| **`POST`** | `/api/logs`                       | Observabilidade Centralizada | Recebe telemetria de erros e exceções ocorridas no Javascript do Navegador e as injeta no Cloud Logging.                     |
+| **`POST`** | `/api/internal/scores-worker`     | Pub/Sub Push Webhook         | Endpoint receptor (Webhook) que consome o `scores-topic` via assinatura de push do Pub/Sub para persistência de dados.       |
+| **`POST`** | `/api/internal/telemetry-worker`  | Pub/Sub Push Webhook         | Endpoint receptor (Webhook) que consome o `telemetry-topic` para processar e destravar conquistas assíncronas.               |
 
 ---
 
@@ -333,12 +334,10 @@ Abaixo está o detalhamento completo de cada etapa, sua justificativa técnica e
 O fluxo de trabalho (workflow) adota uma arquitetura em **cascata linear de portões estritos**, desenhando uma esteira de confiança progressiva e extremamente organizada. Ele é composto por **cinco jobs encadeados**, onde cada etapa funciona como um portão de segurança que só libera a execução da seguinte se estiver perfeitamente homologada:
 
 ```text
-┌───────────┐       ┌───────────┐       ┌────────────┐       ┌────────────────────┐       ┌──────────────────────┐
-│  1. LINT  │ ───►  │  2. SAST  │ ───►  │  3. TEST   │ ───►  │ 4. BUILD & SCAN    │ ───►  │ 5. DEPLOY (CD)       │
-│  (Ruff,   │       │ (Gitleaks,│       │ (Unit Tests│       │ (Docker Build,     │       │ (Cloud Run Deploy,   │
-│  ESLint,  │       │  Bandit)  │       │    - CI)   │       │  Trivy Image Scan, │       │  Cloud Workflows)    │
-│ Hadolint) │       │           │       │            │       │  Push to GAR)      │       │                      │
-└───────────┘       └───────────┘       └────────────┘       └────────────────────┘       └──────────────────────┘
+┌───────────────────────────────────────────────┐      ┌───────────────────────────────────────────────┐      ┌───────────────────────────────────────────────┐      ┌───────────────────────────────────────────────┐      ┌───────────────────────────────────────────────┐
+│                    1. LINT                    │ ───► │                    2. SAST                    │ ───► │                    3. TEST                    │ ───► │                4. BUILD & SCAN                │ ───► │                5. DEPLOY (CD)                 │
+│           (Ruff, ESLint, Hadolint)            │      │              (Gitleaks, Bandit)               │      │               (Unit Tests - CI)               │      │ (Docker Build, Trivy Image Scan, Push to GAR) │      │      (Cloud Run Deploy, Cloud Workflows)      │
+└───────────────────────────────────────────────┘      └───────────────────────────────────────────────┘      └───────────────────────────────────────────────┘      └───────────────────────────────────────────────┘      └───────────────────────────────────────────────┘
 ```
 
 Esta arquitetura linear traz grandes benefícios de governança de software:
@@ -415,12 +414,10 @@ Como as melhores práticas de mercado desaconselham rodar testes dinâmicos pesa
 Diferente da pipeline de DevSecOps que possui um fluxo de CD automático acoplado, a esteira de DAST funciona em um modelo de **caixa preta (Black-Box Testing)** de ciclo de vida curto, isolado na infraestrutura local do runner do GitHub Actions:
 
 ```text
-┌────────────────────────┐      ┌────────────────────────┐      ┌────────────────────────┐      ┌────────────────────────┐
-│ 1. CHECKOUT & DOCKER   │ ───► │  2. CONTAINER SANDBOX   │ ───► │ 3. OWASP ZAP ACTIVE    │ ───► │ 4. RELATÓRIO HTML &    │
-│      BUILD             │      │     INITIALIZATION     │      │     BASELINE SCAN      │      │       DESTRUIÇÃO       │
-│ (Clona o repositório,  │      │ (Inicializa o app,     │      │ (Simulação de ataques, │      │ (Publica o artefato,   │
-│  compila imagem local) │      │  extrai IP de rede)    │      │  auditoria de portas)  │      │  destrói container)    │
-└────────────────────────┘      └────────────────────────┘      └────────────────────────┘      └────────────────────────┘
+┌─────────────────────────────────────────────┐      ┌─────────────────────────────────────────────┐      ┌─────────────────────────────────────────────┐      ┌─────────────────────────────────────────────┐
+│         1. CHECKOUT & DOCKER BUILD          │ ───► │     2. CONTAINER SANDBOX INITIALIZATION     │ ───► │      3. OWASP ZAP ACTIVE BASELINE SCAN      │ ───► │       4. RELATÓRIO HTML & DESTRUIÇÃO        │
+│ (Clona o repositório, compila imagem local) │      │    (Inicializa o app, extrai IP de rede)    │      │ (Simulação de ataques, auditoria de portas) │      │   (Publica o artefato, destrói container)   │
+└─────────────────────────────────────────────┘      └─────────────────────────────────────────────┘      └─────────────────────────────────────────────┘      └─────────────────────────────────────────────┘
 ```
 
 #### 🔍 Como Funciona o Processo de Auditoria Dinâmica:
@@ -452,28 +449,28 @@ Para garantir segurança operacional e rastreabilidade, dividimos os privilégio
 #### A. Conta de Serviço do Deploy (`github-deployer`)
 Esta é a identidade temporária que o GitHub Actions assume via WIF para realizar o empacotamento, escaneamento e deploy na nuvem. Ela exige as seguintes permissões a nível de projeto:
 
-| Papel IAM (Role) | Motivo da Concessão |
-| :--- | :--- |
+| Papel IAM (Role)               | Motivo da Concessão                                                                      |
+| :----------------------------- | :--------------------------------------------------------------------------------------- |
 | `roles/artifactregistry.admin` | Necessário para ler, criar repositórios e enviar as imagens Docker geradas (SCA) no GAR. |
-| `roles/run.admin` | Permite criar, gerenciar versões e configurar as rotas e portas do serviço no Cloud Run. |
-| `roles/workflows.admin` | Necessário para fazer o deploy automatizado dos fluxos de orquestração SAGA (Workflows). |
-| `roles/iam.serviceAccountUser` | Autoriza a esteira a atribuir a identidade de execução à instância do Cloud Run no GCP. |
+| `roles/run.admin`              | Permite criar, gerenciar versões e configurar as rotas e portas do serviço no Cloud Run. |
+| `roles/workflows.admin`        | Necessário para fazer o deploy automatizado dos fluxos de orquestração SAGA (Workflows). |
+| `roles/iam.serviceAccountUser` | Autoriza a esteira a atribuir a identidade de execução à instância do Cloud Run no GCP.  |
 
 #### B. Conta de Serviço de Execução do Aplicativo (Runtime)
 Esta é a identidade que o **Cloud Run** assume quando o contêiner está rodando no GCP. Ela **não** precisa de privilégios de deploy, apenas de permissões para se comunicar com as APIs internas necessárias para o funcionamento do Tetris:
 
-| Papel IAM (Role) | Recurso Destino | Motivo da Concessão |
-| :--- | :--- | :--- |
-| `roles/datastore.user` | Cloud Firestore | Permitir que o backend Python leia e grave pontuações e compras de skins diretamente no Firestore. |
+| Papel IAM (Role)         | Recurso Destino | Motivo da Concessão                                                                                 |
+| :----------------------- | :-------------- | :-------------------------------------------------------------------------------------------------- |
+| `roles/datastore.user`   | Cloud Firestore | Permitir que o backend Python leia e grave pontuações e compras de skins diretamente no Firestore.  |
 | `roles/pubsub.publisher` | Tópicos Pub/Sub | Necessário para publicar os eventos de pontuação (`scores-topic`) e telemetria (`telemetry-topic`). |
 
 #### C. Conta de Serviço do Cloud Workflows (Orquestração)
 Identidade assumida pelo motor de Workflows do GCP para executar as transações distribuídas (Compra de Skin e Envio de Score):
 
-| Papel IAM (Role) | Recurso Destino | Motivo da Concessão |
-| :--- | :--- | :--- |
-| `roles/run.invoker` | Cloud Run | Permite ao motor de workflows autenticar e chamar de forma segura os webhooks internos da API do Tetris. |
-| `roles/logging.logWriter` | Cloud Logging | Autoriza a orquestração a gravar logs detalhados de cada etapa SAGA para auditoria e tracing. |
+| Papel IAM (Role)          | Recurso Destino | Motivo da Concessão                                                                                      |
+| :------------------------ | :-------------- | :------------------------------------------------------------------------------------------------------- |
+| `roles/run.invoker`       | Cloud Run       | Permite ao motor de workflows autenticar e chamar de forma segura os webhooks internos da API do Tetris. |
+| `roles/logging.logWriter` | Cloud Logging   | Autoriza a orquestração a gravar logs detalhados de cada etapa SAGA para auditoria e tracing.            |
 
 ---
 
